@@ -188,9 +188,11 @@ A JSContact map key MUST comply with the Id type definition in [@!RFC9553]. RPP 
 
 When internationalized and localized versions of an organization, postal address, or email exist, the internationalized version MUST be included under the predefined map key, while the localized version MUST be placed in the "localizations" map as described in (#localizations).
 
-Keys MUST be of the form `"<predefined key>-<sequential number>"` for any additional entry in the `"emails"` or `"phones"` map, where the sequential number is a decimal integer starting at 1. For example, a `"phones"` map containing three voice numbers contains the keys `"voice"`, `"voice-1"`, and `"voice-2"`. An additional key MUST NOT be used unless the corresponding predefined key is also present, and the sequential numbers MUST NOT contain gaps. The predefined key of an entry in the `"phones"` map follows from the type of the phone number given by its `"features"` member, as specified in (#phones). An RPP server MUST reject a Phone whose
-`"features"` member and the predefined key of an entry disagree.
+For any additional entry in the `"emails"` or `"phones"` map, the keys MUST be of the form `"<predefined key>-<sequential number>"`, where the sequential number is a decimal integer starting at 1 and MUST NOT contain gaps. The additional keys in the form defined here MUST only be used if there is more than one entry of a given kind. For entries in the `"phones"` map, the predefined key MUST correspond to the phone number type indicated by its `"features"` member, as specified in (#phones).
 
+For example, a `"phones"` map containing three voice numbers and 1 fax number contains the keys `"voice"`, `"voice-1"`, `"voice-2"` and `"fax"`.
+
+An RPP server MUST reject a Phone entry if its `"features"` member does not match the type indicated by its predefined key.
 
 ### Localizations {#localizations}
 

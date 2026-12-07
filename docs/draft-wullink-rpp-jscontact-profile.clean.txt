@@ -78,7 +78,7 @@ Table of Contents
    6.  Internationalization Considerations
    7.  Security Considerations
    8.  Change History
-     8.1.  Version 01 to 02
+     8.1.  Version 02 to 03
      8.2.  Version 01 to 02
      8.3.  Version 00 to 01
    9.  References
@@ -214,11 +214,10 @@ Table of Contents
 4.1.8.  Phones
 
    The Phone type MUST include the "number" member and MAY include the
-   "features" member.  If present, the "features" member MUST contain
-   only the "voice" or "fax" key, MUST not contain more than one key,
-   and the value associated with each key MUST be true.  When the
-   "features" member is absent, the phone number is assumed to be a
-   voice number.
+   "features" member.  If present, the "features" member MUST contain at
+   most one key, either "voice" or "fax", and its value MUST be true.
+   The "features" member determines the type of the phone number.  When
+   the "features" member is absent, the phone number is a voice number.
 
    The "number" member value MUST be a "tel" URI [RFC3966] conforming to
    the rpp-telephone-uri rule in Figure 1.  This rule restricts the
@@ -279,15 +278,20 @@ Table of Contents
    MUST be placed in the "localizations" map as described in
    Section 4.1.11.
 
-   Keys MUST be of the form "<predefined key>-<sequential number>" for
-   any additional entry in the "emails" or "phones" map, where the
-   sequential number is a decimal integer starting at 1.  For example, a
-   "phones" map containing three voice numbers contains the keys
-   "voice", "voice-1", and "voice-2".  An additional key MUST NOT be
-   used unless the corresponding predefined key is also present, and the
-   sequential numbers MUST NOT contain gaps.  If present, the key in the
-   "features" member (see Section 4.1.8)MUST match the map key specified
-   here.
+   For any additional entry in the "emails" or "phones" map, the keys
+   MUST be of the form "<predefined key>-<sequential number>", where the
+   sequential number is a decimal integer starting at 1 and MUST NOT
+   contain gaps.  The additional keys in the form defined here MUST only
+   be used if there is more than one entry of a given kind.  For entries
+   in the "phones" map, the predefined key MUST correspond to the phone
+   number type indicated by its "features" member, as specified in
+   Section 4.1.8.
+
+   For example, a "phones" map containing three voice numbers and 1 fax
+   number contains the keys "voice", "voice-1", "voice-2" and "fax".
+
+   An RPP server MUST reject a Phone entry if its "features" member does
+   not match the type indicated by its predefined key.
 
 4.1.11.  Localizations
 
@@ -490,10 +494,11 @@ Table of Contents
 
    RFC Editor: please remove this section before publication.
 
-8.1.  Version 01 to 02
+8.1.  Version 02 to 03
 
-   -  Changed so that voice/fax map keys always agree with features
-      (Issue #30)
+   -  Required the Phone "features" member, if present, to contain
+      exactly one key, and the predefined key of the "phones" map entry
+      to match the phone number type given by "features" (Issue #30)
 
 8.2.  Version 01 to 02
 
