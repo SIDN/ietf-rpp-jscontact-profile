@@ -136,10 +136,10 @@ Other than the optional `"@type"` member, the EmailAddress type MUST include onl
 ### Phones {#phones}
 
 The Phone type MUST include the `"number"` member and MAY include the
-`"features"` member. If present, the `"features"` member MUST contain only the
-`"voice"` or `"fax"` keys, and the value associated with each key MUST be
-`true`. When the `"features"` member is absent, the phone number is assumed to
-be a voice number.
+`"features"` member. If present, the `"features"` member MUST contain at most
+one key, either `"voice"` or `"fax"`, and its value MUST be `true`. The
+`"features"` member determines the type of the phone number. When the
+`"features"` member is absent, the phone number is a voice number.
 
 The `"number"` member value MUST be a `"tel"` URI [@!RFC3966] conforming to
 the `rpp-telephone-uri` rule in (#fig-tel-abnf). This rule restricts the
@@ -188,8 +188,11 @@ A JSContact map key MUST comply with the Id type definition in [@!RFC9553]. RPP 
 
 When internationalized and localized versions of an organization, postal address, or email exist, the internationalized version MUST be included under the predefined map key, while the localized version MUST be placed in the "localizations" map as described in (#localizations).
 
-Keys MUST be of the form `"<predefined key>-<sequential number>"` for any additional entry in the `"emails"` or `"phones"` map, where the sequential number is a decimal integer starting at 1. For example, a `"phones"` map containing three voice numbers contains the keys `"voice"`, `"voice-1"`, and `"voice-2"`. An additional key MUST NOT be used unless the corresponding predefined key is also present, and the sequential numbers MUST NOT contain gaps.
+For any additional entry in the `"emails"` or `"phones"` map, the keys MUST be of the form `"<predefined key>-<sequential number>"`, where the sequential number is a decimal integer starting at 1 and MUST NOT contain gaps. The additional keys in the form defined here MUST only be used if there is more than one entry of a given kind. For entries in the `"phones"` map, the predefined key MUST correspond to the phone number type indicated by its `"features"` member, as specified in (#phones).
 
+For example, a `"phones"` map containing three voice numbers and 1 fax number contains the keys `"voice"`, `"voice-1"`, `"voice-2"` and `"fax"`.
+
+An RPP server MUST reject a Phone entry if its `"features"` member does not match the type indicated by its predefined key.
 
 ### Localizations {#localizations}
 
@@ -373,8 +376,11 @@ TODO
 
 RFC Editor: please remove this section before publication.
 
-## Version 01 to 02
+## Version 02 to 03
 
+- Required the Phone `"features"` member, if present, to contain exactly one
+  key, and the predefined key of the `"phones"` map entry to match the phone
+  number type given by `"features"` (Issue #30)
 
 ## Version 01 to 02
 
