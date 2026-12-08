@@ -165,8 +165,8 @@ rpp-extension            = ";ext=" 1*DIGIT
 ~~~
 Figure: ABNF for the Phone number member
 
-Examples of valid values are `"tel:+49.6215550100"` and
-`"tel:+49.6215550100;ext=123"`. An RPP server MUST reject a Phone whose
+Examples of valid values are `"tel:+1.2025550100"` and
+`"tel:+1.2025550100;ext=123"`. An RPP server MUST reject a Phone whose
 `"number"` member value does not conform to this format.
 
 ### Links {#links}
@@ -213,7 +213,7 @@ The following example of a Card includes two email addresses, two voice numbers,
   "kind": "org",
   "language": "en",
   "name": {
-    "full": "Joe User"
+    "full": "Example Org Admin"
   },
   "organizations": {
     "org": { "name": "Example Org" }
@@ -221,29 +221,29 @@ The following example of a Card includes two email addresses, two voice numbers,
   "addresses": {
     "addr": {
       "components": [
-        { "kind": "name",     "value": "Main Street 1" },
-        { "kind": "locality", "value": "Ludwigshafen am Rhein" },
-        { "kind": "region",   "value": "Rhineland-Palatinate" },
-        { "kind": "postcode", "value": "67067" }
+        { "kind": "name",     "value": "Example Street 1" },
+        { "kind": "locality", "value": "Example City" },
+        { "kind": "region",   "value": "Example Region" },
+        { "kind": "postcode", "value": "12345" }
       ],
       "countryCode": "DE"
     }
   },
   "emails": {
-    "email":   { "address": "joe.user@example.com" },
-    "email-1": { "address": "joe@example.net" }
+    "email":   { "address": "admin@example.com" },
+    "email-1": { "address": "admin@example.net" }
   },
   "phones": {
     "voice": {
       "features": { "voice": true },
-      "number": "tel:+49.6215550100"
+      "number": "tel:+1.2025550100"
     },
     "voice-1": {
-      "number": "tel:+49.6215550101;ext=1234"
+      "number": "tel:+1.2025550101;ext=1234"
     },
     "fax": {
       "features": { "fax": true },
-      "number": "tel:+49.6215550199"
+      "number": "tel:+1.2025550199"
     }
   },
   "localizations": {
@@ -251,10 +251,10 @@ The following example of a Card includes two email addresses, two voice numbers,
       "addresses": {
         "addr": {
           "components": [
-            { "kind": "name",     "value": "Hauptstraße 1" },
-            { "kind": "locality", "value": "Ludwigshafen am Rhein" },
-            { "kind": "region",   "value": "Rheinland-Pfalz" },
-            { "kind": "postcode", "value": "67067" }
+            { "kind": "name",     "value": "Beispielstraße 1" },
+            { "kind": "locality", "value": "Beispielstadt" },
+            { "kind": "region",   "value": "Beispielregion" },
+            { "kind": "postcode", "value": "12345" }
           ],
           "countryCode": "DE"
         }
@@ -381,6 +381,7 @@ RFC Editor: please remove this section before publication.
 ## Version 02 to 03
 
 - Required the Card `"kind"` member to match the presence of the `"organizations"` member in the EPP Compatibility Profile (Issue #34)
+- Used reserved example values in the example Card and phone number examples
 
 ## Version 01 to 02
 
