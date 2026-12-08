@@ -169,10 +169,10 @@ Table of Contents
    (default) or "org" to represent an individual or an organization,
    respectively.
 
-   In the EPP Compatibility Profile, the Card "kind" member value MUST
-   match the presence of the Card "organizations" member: it is "org"
-   when the "organizations" member is present and "individual"
-   otherwise.
+   In the Extensible Provisioning Protocol (EPP) Compatibility Profile
+   [I-D.ietf-rpp-data-objects], the Card "kind" member value MUST match
+   the presence of the Card "organizations" member: it is "org" when the
+   "organizations" member is present and "individual" otherwise.
 
 4.1.3.  Language
 
@@ -550,6 +550,13 @@ Table of Contents
               Phillips, A., Ed. and M. Davis, Ed., "Tags for Identifying
               Languages", BCP 47, RFC 5646, DOI 10.17487/RFC5646,
               September 2009, <https://www.rfc-editor.org/info/rfc5646>.
+
+   [I-D.ietf-rpp-data-objects]
+              Kowalik, P. and M. Wullink, "RESTful Provisioning Protocol
+              (RPP) Data Objects", Work in Progress, Internet-Draft,
+              draft-ietf-rpp-data-objects-02, 2 November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-rpp-
+              data-objects-02>.
 
    [RFC10050] Stepanek, R. and M. Loffredo, "Protocol-Specific Profiles
               for JSContact", RFC 10050, DOI 10.17487/RFC10050,

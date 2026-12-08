@@ -104,7 +104,7 @@ The Card `"version"` member value MUST be `"2.0"`.
 If present, the Card `"kind"` member value MUST be `"individual"` (default) or
 `"org"` to represent an individual or an organization, respectively.
 
-In the EPP Compatibility Profile, the Card `"kind"` member value MUST match the presence of the Card `"organizations"` member: it is `"org"` when the `"organizations"` member is present and `"individual"` otherwise.
+In the Extensible Provisioning Protocol (EPP) Compatibility Profile [@!I-D.ietf-rpp-data-objects], the Card `"kind"` member value MUST match the presence of the Card `"organizations"` member: it is `"org"` when the `"organizations"` member is present and `"individual"` otherwise.
 
 ### Language {#language}
 
