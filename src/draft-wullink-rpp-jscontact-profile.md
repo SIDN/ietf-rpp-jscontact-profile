@@ -104,6 +104,8 @@ The Card `"version"` member value MUST be `"2.0"`.
 If present, the Card `"kind"` member value MUST be `"individual"` (default) or
 `"org"` to represent an individual or an organization, respectively.
 
+In the EPP Compatibility Profile, the Card `"kind"` member value MUST match the presence of the Card `"organizations"` member: it is `"org"` when the `"organizations"` member is present and `"individual"` otherwise.
+
 ### Language {#language}
 
 The Card `"language"` member SHOULD be set when localizations are specified
@@ -116,6 +118,8 @@ Other than the optional `"@type"` member, the Name type MUST include only the `"
 ### Organizations {#organizations}
 
 Other than the optional `"@type"` member, the Organization type MUST include only the `"name"` member.
+
+In the EPP Compatibility Profile, the presence of the `"organizations"` member determines the `"kind"` member value, see (#kind).
 
 ### Addresses {#addresses}
 
@@ -373,8 +377,9 @@ TODO
 
 RFC Editor: please remove this section before publication.
 
-## Version 01 to 02
+## Version 02 to 03
 
+- Required the Card `"kind"` member to match the presence of the `"organizations"` member in the EPP Compatibility Profile (Issue #34)
 
 ## Version 01 to 02
 

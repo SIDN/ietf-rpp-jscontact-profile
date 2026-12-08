@@ -78,7 +78,7 @@ Table of Contents
    6.  Internationalization Considerations
    7.  Security Considerations
    8.  Change History
-     8.1.  Version 01 to 02
+     8.1.  Version 02 to 03
      8.2.  Version 01 to 02
      8.3.  Version 00 to 01
    9.  References
@@ -169,6 +169,11 @@ Table of Contents
    (default) or "org" to represent an individual or an organization,
    respectively.
 
+   In the EPP Compatibility Profile, the Card "kind" member value MUST
+   match the presence of the Card "organizations" member: it is "org"
+   when the "organizations" member is present and "individual"
+   otherwise.
+
 4.1.3.  Language
 
    The Card "language" member SHOULD be set when localizations are
@@ -184,6 +189,9 @@ Table of Contents
 
    Other than the optional "@type" member, the Organization type MUST
    include only the "name" member.
+
+   In the EPP Compatibility Profile, the presence of the "organizations"
+   member determines the "kind" member value, see Section 4.1.2.
 
 4.1.6.  Addresses
 
@@ -487,7 +495,11 @@ Table of Contents
 
    RFC Editor: please remove this section before publication.
 
-8.1.  Version 01 to 02
+8.1.  Version 02 to 03
+
+   -  Required the Card "kind" member to match the presence of the
+      "organizations" member in the EPP Compatibility Profile (Issue
+      #34)
 
 8.2.  Version 01 to 02
 
