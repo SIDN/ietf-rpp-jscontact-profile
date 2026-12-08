@@ -210,6 +210,7 @@ The following example of a Card includes two email addresses, two voice numbers,
 {
   "@type": "Card",
   "version": "2.0",
+  "kind": "org",
   "language": "en",
   "name": {
     "full": "Joe User"
