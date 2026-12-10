@@ -359,7 +359,6 @@ The following constraints are not expressed in the schema. An RPP server enforce
 - the US-ASCII restriction on the internationalized form ((#localizations))
 - the validity of a language tag beyond the syntax check in `Card.LanguageTag` ([@!BCP47])
 - that the predefined key is present and the sequential numbers have no gaps ((#map-keys))
-- server limits on the number of `"name"` components and localizations
 
 Where the schema and the requirements in (#using-jscontact) differ, the requirements in (#using-jscontact) take precedence.
 
