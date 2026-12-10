@@ -81,7 +81,7 @@ Localized form - A representation of contact information placed in the `"localiz
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [@!RFC2119].
 
-# Using JSContact in RPP
+# Using JSContact in RPP {#using-jscontact}
 
 ## JSContact Profile for RPP
 
@@ -195,6 +195,8 @@ Keys MUST be of the form `"<predefined key>-<sequential number>"` for any additi
 
 If present, localized variants of name, organization, postal address, and email MUST be added to the "localizations" map. RPP implementations MUST
 expand all localizations, meaning a nested PatchObject key of the form "{key1}/{key2}/.../{keyN}" MUST NOT be used.
+
+Each value in the `"localizations"` map MUST contain only the `"name"`, `"organizations"`, `"addresses"`, and `"emails"` members. Each of these members has the same type, map keys, and constraints as the Card member of the same name. An RPP server MUST reject a Card that contains a localization not conforming to these rules.
 
 The internationalized form MUST contain only characters that can be represented in the 7-bit US-ASCII character set [@!RFC20]. This applies to the `"full"` member of Name, the `"name"` member of Organization, the `"value"` member of AddressComponent, and the `"address"` member of EmailAddress. A localized form MAY contain any character permitted by [@!RFC9982]. When contact information is available only in a form containing non-ASCII characters, the RPP client MUST provide a US-ASCII transliteration as the internationalized form. An RPP server MUST reject a Card whose internationalized form contains characters outside the US-ASCII character set.
 
@@ -345,6 +347,219 @@ is therefore not listed above.
 
 An RPP server MUST reject a Card that contains a JSContact property not listed in this section.
 
+# JSON Schema {#json-schema}
+
+This section defines a JSON Schema for a Card conforming to this profile, using JSON Schema draft 2020-12 [@!I-D.ietf-jsonschema-json-schema]. The schema is identified by `urn:ietf:params:rpp:schema:jscontact-profile-1.0`. Other RPP specifications that embed a Card reference the schema by this identifier.
+
+Every object definition in the schema declares `"unevaluatedProperties": false`, so the schema rejects any member not listed in (#profile-properties). Localization entries are described by the `Card.Localization` definition (see (#localizations)). Definition keys other than `Card` are prefixed with `Card.` so that the definitions can be included in a shared `$defs` object without key collisions.
+
+The following constraints are not expressed in the schema. An RPP server enforces them in addition to schema validation:
+
+- the limit of 15 digits in a Phone `"number"` member value ((#phones))
+- the US-ASCII restriction on the internationalized form ((#localizations))
+- the validity of a language tag beyond the syntax check in `Card.LanguageTag` ([@!BCP47])
+- that the predefined key is present and the sequential numbers have no gaps ((#map-keys))
+
+Where the schema and the requirements in (#using-jscontact) differ, the requirements in (#using-jscontact) take precedence.
+
+~~~ json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ietf:params:rpp:schema:jscontact-profile-1.0",
+  "$ref": "#/$defs/Card",
+  "$defs": {
+    "Card": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Card" },
+        "version": { "const": "2.0" },
+        "kind": { "enum": ["individual", "org"] },
+        "language": { "$ref": "#/$defs/Card.LanguageTag" },
+        "name": { "$ref": "#/$defs/Card.Name" },
+        "organizations": { "$ref": "#/$defs/Card.Organizations" },
+        "addresses": { "$ref": "#/$defs/Card.Addresses" },
+        "emails": { "$ref": "#/$defs/Card.Emails" },
+        "phones": { "$ref": "#/$defs/Card.Phones" },
+        "links": { "$ref": "#/$defs/Card.Links" },
+        "localizations": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/Card.LanguageTag" },
+          "additionalProperties": {
+            "$ref": "#/$defs/Card.Localization"
+          }
+        }
+      },
+      "required": ["@type", "version"],
+      "unevaluatedProperties": false
+    },
+    "Card.Localization": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/$defs/Card.Name" },
+        "organizations": { "$ref": "#/$defs/Card.Organizations" },
+        "addresses": { "$ref": "#/$defs/Card.Addresses" },
+        "emails": { "$ref": "#/$defs/Card.Emails" }
+      },
+      "unevaluatedProperties": false
+    },
+    "Card.LanguageTag": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "Card.Name": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Name" },
+        "full": { "type": "string" }
+      },
+      "required": ["full"],
+      "unevaluatedProperties": false
+    },
+    "Card.Organizations": {
+      "type": "object",
+      "properties": {
+        "org": { "$ref": "#/$defs/Card.Organization" }
+      },
+      "unevaluatedProperties": false
+    },
+    "Card.Organization": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Organization" },
+        "name": { "type": "string" }
+      },
+      "required": ["name"],
+      "unevaluatedProperties": false
+    },
+    "Card.Addresses": {
+      "type": "object",
+      "properties": {
+        "addr": { "$ref": "#/$defs/Card.Address" }
+      },
+      "unevaluatedProperties": false
+    },
+    "Card.Address": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Address" },
+        "components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Card.AddressComponent" },
+          "allOf": [
+            {
+              "contains": {
+                "properties": { "kind": { "const": "locality" } }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "properties": { "kind": { "const": "region" } }
+              },
+              "minContains": 0,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "properties": { "kind": { "const": "postcode" } }
+              },
+              "minContains": 0,
+              "maxContains": 1
+            }
+          ]
+        },
+        "countryCode": { "type": "string", "pattern": "^[A-Z]{2}$" }
+      },
+      "required": ["components", "countryCode"],
+      "unevaluatedProperties": false
+    },
+    "Card.AddressComponent": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "AddressComponent" },
+        "kind": {
+          "enum": ["name", "locality", "region", "postcode"]
+        },
+        "value": { "type": "string" }
+      },
+      "required": ["kind", "value"],
+      "unevaluatedProperties": false
+    },
+    "Card.Emails": {
+      "type": "object",
+      "propertyNames": { "pattern": "^email(-[1-9][0-9]*)?$" },
+      "additionalProperties": { "$ref": "#/$defs/Card.EmailAddress" }
+    },
+    "Card.EmailAddress": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "EmailAddress" },
+        "address": { "type": "string", "format": "email" }
+      },
+      "required": ["address"],
+      "unevaluatedProperties": false
+    },
+    "Card.Phones": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(voice|fax)(-[1-9][0-9]*)?$"
+      },
+      "additionalProperties": { "$ref": "#/$defs/Card.Phone" }
+    },
+    "Card.Phone": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Phone" },
+        "number": {
+          "type": "string",
+          "pattern":
+            "^tel:\\+[0-9]{1,3}\\.[0-9]{1,14}(;ext=[0-9]+)?$"
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "voice": { "const": true },
+            "fax": { "const": true }
+          },
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["number"],
+      "unevaluatedProperties": false
+    },
+    "Card.Links": {
+      "type": "object",
+      "properties": {
+        "url": { "$ref": "#/$defs/Card.UrlLink" },
+        "contact-uri": { "$ref": "#/$defs/Card.ContactUriLink" }
+      },
+      "unevaluatedProperties": false
+    },
+    "Card.UrlLink": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Link" },
+        "uri": { "type": "string", "format": "uri" }
+      },
+      "required": ["uri"],
+      "unevaluatedProperties": false
+    },
+    "Card.ContactUriLink": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Link" },
+        "uri": { "type": "string", "format": "uri" },
+        "kind": { "const": "contact" }
+      },
+      "required": ["uri", "kind"],
+      "unevaluatedProperties": false
+    }
+  }
+}
+~~~
+Figure: JSON Schema for the RPP JSContact Profile Card
+
 # IANA Considerations
 
 ## JSContact Profile Registry {#jscontact-profile-registry}
@@ -373,8 +588,10 @@ TODO
 
 RFC Editor: please remove this section before publication.
 
-## Version 01 to 02
+## Version 02 to 03
 
+- Defined the members of a localization entry and added a JSON Schema for the
+  Card (Issue #36)
 
 ## Version 01 to 02
 
