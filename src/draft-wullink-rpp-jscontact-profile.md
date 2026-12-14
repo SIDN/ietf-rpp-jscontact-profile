@@ -136,15 +136,9 @@ Other than the optional `"@type"` member, the EmailAddress type MUST include onl
 ### Phones {#phones}
 
 The Phone type MUST include the `"number"` member and MAY include the
-`"features"` member. If present, the `"features"` member MUST contain only the
-`"voice"` or `"fax"` keys, and the value associated with each key MUST be
-`true`. When the `"features"` member is absent, the phone number is assumed to
-be a voice number.
+`"features"` member. If present, the `"features"` member MUST contain only the `"voice"` or `"fax"` keys, and the value associated with each key MUST be `true`. When the `"features"` member is absent, the phone number is assumed to be a voice number.
 
-The `"number"` member value MUST be a `"tel"` URI [@!RFC3966] conforming to
-the `rpp-telephone-uri` rule in (#fig-tel-abnf). This rule restricts the
-[@!RFC3966] `global-number` to the telephone number format of the `e164` type in Section 2.5 of [@RFC5733]: a leading `"+"`, a country code of one to three digits, a `"."`, and a subscriber number of up to 14 digits, optionally followed by an `"ext"` parameter carrying one or more digits. The total number of digits in the country code and subscriber number MUST NOT exceed 15. Local
-numbers, other visual separators, and other [@!RFC3966] parameters (e.g., `"isub"` and `"phone-context"`) MUST NOT be used.
+The `"number"` member value MUST be a `"tel"` URI [@!RFC3966] conforming to the `rpp-telephone-uri` rule in (#fig-tel-abnf). This rule restricts the [@!RFC3966] `global-number` to an international public telecommunication number as defined in [@!ITU.E164]: a leading `"+"`, a country code of one to three digits, a `"."`, and the national significant number, optionally followed by an `"ext"` parameter carrying one or more digits. The country code and the national significant number together MUST NOT exceed 15 digits, the maximum length of an international number defined in [@!ITU.E164]. Local numbers, other visual separators, and other [@!RFC3966] parameters (e.g., `"isub"` and `"phone-context"`) MUST NOT be used.
 
 The grammar uses ABNF [@!RFC5234]. `"DIGIT"` is defined in [@!RFC5234].
 
@@ -164,6 +158,14 @@ Figure: ABNF for the Phone number member
 Examples of valid values are `"tel:+49.6215550100"` and
 `"tel:+49.6215550100;ext=123"`. An RPP server MUST reject a Phone whose
 `"number"` member value does not conform to this format.
+
+In the Extensible Provisioning Protocol (EPP) Compatibility Profile
+[@!I-D.ietf-rpp-data-objects], the Phone `"number"` member value corresponds to the EPP `<contact:voice>` or `<contact:fax>` element defined in Section 2.5 of s[@RFC5733] as follows:
+
+- The part of the `"number"` member value after the `"tel:"` prefix and before any `";ext="` parameter (e.g., `"+49.6215550100"`) corresponds to the content of the EPP element.
+- The value of the `"ext"` parameter in the `"number"` member value (e.g., `"123"`) corresponds to the value of the `"x"` attribute of the EPP element.
+
+The EPP `"x"` attribute is of type `token` and can contain characters other than digits, whereas the `"ext"` parameter in the `"number"` member value contains only digits (see (#fig-tel-abnf)). An EPP `"x"` attribute value that contains a character other than a digit therefore has no corresponding `"number"` member value.
 
 ### Links {#links}
 
@@ -590,8 +592,8 @@ RFC Editor: please remove this section before publication.
 
 ## Version 02 to 03
 
-- Defined the members of a localization entry and added a JSON Schema for the
-  Card (Issue #36)
+- Defined the members of a localization entry and added a JSON Schema for the Card (Issue #36)
+- Based the Phone `"number"` format and its 15-digit limit on ITU-T E.164, and described its mapping to the EPP telephone number and extension in the EPP Compatibility Profile
 
 ## Version 01 to 02
 
@@ -627,6 +629,17 @@ RFC Editor: please remove this section before publication.
 
 
 {backmatter}
+
+<reference anchor="ITU.E164" target="https://www.itu.int/rec/T-REC-E.164">
+  <front>
+    <title>The international public telecommunication numbering plan</title>
+    <author>
+      <organization>International Telecommunication Union</organization>
+    </author>
+    <date month="November" year="2010"/>
+  </front>
+  <seriesInfo name="ITU-T Recommendation" value="E.164"/>
+</reference>
 
 {numbered="false"}
 # Acknowledgements
