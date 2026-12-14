@@ -215,21 +215,22 @@ Table of Contents
 4.1.8.  Phones
 
    The Phone type MUST include the "number" member and MAY include the
-   "features" member.  If present, the "features" member MUST contain
-   only the "voice" or "fax" keys, and the value associated with each
-   key MUST be true.  When the "features" member is absent, the phone
-   number is assumed to be a voice number.
+   "features" member.  If present, the "features" member MUST contain at
+   most one key, either "voice" or "fax", and its value MUST be true.
+   The "features" member determines the type of the phone number.  When
+   the "features" member is absent, the phone number is a voice number.
 
    The "number" member value MUST be a "tel" URI [RFC3966] conforming to
    the rpp-telephone-uri rule in Figure 1.  This rule restricts the
-   [RFC3966] global-number to the telephone number format of the e164
-   type in Section 2.5 of [RFC5733]: a leading "+", a country code of
-   one to three digits, a ".", and a subscriber number of up to 14
-   digits, optionally followed by an "ext" parameter carrying one or
-   more digits.  The total number of digits in the country code and
-   subscriber number MUST NOT exceed 15.  Local numbers, other visual
-   separators, and other [RFC3966] parameters (e.g., "isub" and "phone-
-   context") MUST NOT be used.
+   [RFC3966] global-number to an international public telecommunication
+   number as defined in [ITU.E164]: a leading "+", a country code of one
+   to three digits, a ".", and the national significant number,
+   optionally followed by an "ext" parameter carrying one or more
+   digits.  The country code and the national significant number
+   together MUST NOT exceed 15 digits, the maximum length of an
+   international number defined in [ITU.E164].  Local numbers, other
+   visual separators, and other [RFC3966] parameters (e.g., "isub" and
+   "phone-context") MUST NOT be used.
 
    The grammar uses ABNF [RFC5234].  "DIGIT" is defined in [RFC5234].
 
@@ -247,6 +248,24 @@ Table of Contents
    Examples of valid values are "tel:+49.6215550100" and
    "tel:+49.6215550100;ext=123".  An RPP server MUST reject a Phone
    whose "number" member value does not conform to this format.
+
+   In the Extensible Provisioning Protocol (EPP) Compatibility Profile
+   [I-D.ietf-rpp-data-objects], the Phone "number" member value
+   corresponds to the EPP <contact:voice> or <contact:fax> element
+   defined in Section 2.5 of s[RFC5733] as follows:
+
+   -  The part of the "number" member value after the "tel:" prefix and
+      before any ";ext=" parameter (e.g., "+49.6215550100") corresponds
+      to the content of the EPP element.
+   -  The value of the "ext" parameter in the "number" member value
+      (e.g., "123") corresponds to the value of the "x" attribute of the
+      EPP element.
+
+   The EPP "x" attribute is of type token and can contain characters
+   other than digits, whereas the "ext" parameter in the "number" member
+   value contains only digits (see Figure 1).  An EPP "x" attribute
+   value that contains a character other than a digit therefore has no
+   corresponding "number" member value.
 
 4.1.9.  Links
 
@@ -279,13 +298,20 @@ Table of Contents
    MUST be placed in the "localizations" map as described in
    Section 4.1.11.
 
-   Keys MUST be of the form "<predefined key>-<sequential number>" for
-   any additional entry in the "emails" or "phones" map, where the
-   sequential number is a decimal integer starting at 1.  For example, a
-   "phones" map containing three voice numbers contains the keys
-   "voice", "voice-1", and "voice-2".  An additional key MUST NOT be
-   used unless the corresponding predefined key is also present, and the
-   sequential numbers MUST NOT contain gaps.
+   For any additional entry in the "emails" or "phones" map, the keys
+   MUST be of the form "<predefined key>-<sequential number>", where the
+   sequential number is a decimal integer starting at 1 and MUST NOT
+   contain gaps.  The additional keys in the form defined here MUST only
+   be used if there is more than one entry of a given kind.  For entries
+   in the "phones" map, the predefined key MUST correspond to the phone
+   number type indicated by its "features" member, as specified in
+   Section 4.1.8.
+
+   For example, a "phones" map containing three voice numbers and 1 fax
+   number contains the keys "voice", "voice-1", "voice-2" and "fax".
+
+   An RPP server MUST reject a Phone entry if its "features" member does
+   not match the type indicated by its predefined key.
 
 4.1.11.  Localizations
 
@@ -492,7 +518,6 @@ Table of Contents
       Card.LanguageTag ([BCP47])
    -  that the predefined key is present and the sequential numbers have
       no gaps (Section 4.1.10)
-   -  server limits on the number of "name" components and localizations
 
    Where the schema and the requirements in Section 4 differ, the
    requirements in Section 4 take precedence.
@@ -725,8 +750,14 @@ Table of Contents
 
 9.1.  Version 02 to 03
 
+   -  Required the Phone "features" member, if present, to contain
+      exactly one key, and the predefined key of the "phones" map entry
+      to match the phone number type given by "features" (Issue #30)
    -  Defined the members of a localization entry and added a JSON
       Schema for the Card (Issue #36)
+   -  Based the Phone "number" format and its 15-digit limit on ITU-T
+      E.164, and described its mapping to the EPP telephone number and
+      extension in the EPP Compatibility Profile
 
 9.2.  Version 01 to 02
 
@@ -784,6 +815,18 @@ Table of Contents
               jsonschema-json-schema-04, 13 October 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-
               jsonschema-json-schema-04>.
+
+   [I-D.ietf-rpp-data-objects]
+              Kowalik, P. and M. Wullink, "RESTful Provisioning Protocol
+              (RPP) Data Objects", Work in Progress, Internet-Draft,
+              draft-ietf-rpp-data-objects-02, 2 November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-rpp-
+              data-objects-02>.
+
+   [ITU.E164] International Telecommunication Union, "The international
+              public telecommunication numbering plan", ITU-T
+              Recommendation E.164, November 2010,
+              <https://www.itu.int/rec/T-REC-E.164>.
 
    [RFC10050] Stepanek, R. and M. Loffredo, "Protocol-Specific Profiles
               for JSContact", RFC 10050, DOI 10.17487/RFC10050,
