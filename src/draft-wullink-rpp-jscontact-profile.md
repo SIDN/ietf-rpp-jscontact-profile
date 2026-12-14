@@ -81,7 +81,7 @@ Localized form - A representation of contact information placed in the `"localiz
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [@!RFC2119].
 
-# Using JSContact in RPP
+# Using JSContact in RPP {#using-jscontact}
 
 ## JSContact Profile for RPP
 
@@ -136,15 +136,9 @@ Other than the optional `"@type"` member, the EmailAddress type MUST include onl
 ### Phones {#phones}
 
 The Phone type MUST include the `"number"` member and MAY include the
-`"features"` member. If present, the `"features"` member MUST contain only the
-`"voice"` or `"fax"` keys, and the value associated with each key MUST be
-`true`. When the `"features"` member is absent, the phone number is assumed to
-be a voice number.
+`"features"` member. If present, the `"features"` member MUST contain only the `"voice"` or `"fax"` keys, and the value associated with each key MUST be `true`. When the `"features"` member is absent, the phone number is assumed to be a voice number.
 
-The `"number"` member value MUST be a `"tel"` URI [@!RFC3966] conforming to
-the `rpp-telephone-uri` rule in (#fig-tel-abnf). This rule restricts the
-[@!RFC3966] `global-number` to the telephone number format of the `e164` type in Section 2.5 of [@RFC5733]: a leading `"+"`, a country code of one to three digits, a `"."`, and a subscriber number of up to 14 digits, optionally followed by an `"ext"` parameter carrying one or more digits. The total number of digits in the country code and subscriber number MUST NOT exceed 15. Local
-numbers, other visual separators, and other [@!RFC3966] parameters (e.g., `"isub"` and `"phone-context"`) MUST NOT be used.
+The `"number"` member value MUST be a `"tel"` URI [@!RFC3966] conforming to the `rpp-telephone-uri` rule in (#fig-tel-abnf). This rule restricts the [@!RFC3966] `global-number` to an international public telecommunication number as defined in [@!ITU.E164]: a leading `"+"`, a country code of one to three digits, a `"."`, and the national significant number, optionally followed by an `"ext"` parameter carrying one or more digits. The country code and the national significant number together MUST NOT exceed 15 digits, the maximum length of an international number defined in [@!ITU.E164]. Local numbers, other visual separators, and other [@!RFC3966] parameters (e.g., `"isub"` and `"phone-context"`) MUST NOT be used.
 
 The grammar uses ABNF [@!RFC5234]. `"DIGIT"` is defined in [@!RFC5234].
 
@@ -164,6 +158,14 @@ Figure: ABNF for the Phone number member
 Examples of valid values are `"tel:+49.6215550100"` and
 `"tel:+49.6215550100;ext=123"`. An RPP server MUST reject a Phone whose
 `"number"` member value does not conform to this format.
+
+In the Extensible Provisioning Protocol (EPP) Compatibility Profile
+[@!I-D.ietf-rpp-data-objects], the Phone `"number"` member value corresponds to the EPP `<contact:voice>` or `<contact:fax>` element defined in Section 2.5 of s[@RFC5733] as follows:
+
+- The part of the `"number"` member value after the `"tel:"` prefix and before any `";ext="` parameter (e.g., `"+49.6215550100"`) corresponds to the content of the EPP element.
+- The value of the `"ext"` parameter in the `"number"` member value (e.g., `"123"`) corresponds to the value of the `"x"` attribute of the EPP element.
+
+The EPP `"x"` attribute is of type `token` and can contain characters other than digits, whereas the `"ext"` parameter in the `"number"` member value contains only digits (see (#fig-tel-abnf)). An EPP `"x"` attribute value that contains a character other than a digit therefore has no corresponding `"number"` member value.
 
 ### Links {#links}
 
@@ -195,6 +197,8 @@ Keys MUST be of the form `"<predefined key>-<sequential number>"` for any additi
 
 If present, localized variants of name, organization, postal address, and email MUST be added to the "localizations" map. RPP implementations MUST
 expand all localizations, meaning a nested PatchObject key of the form "{key1}/{key2}/.../{keyN}" MUST NOT be used.
+
+Each value in the `"localizations"` map MUST contain only the `"name"`, `"organizations"`, `"addresses"`, and `"emails"` members. Each of these members has the same type, map keys, and constraints as the Card member of the same name. An RPP server MUST reject a Card that contains a localization not conforming to these rules.
 
 The internationalized form MUST contain only characters that can be represented in the 7-bit US-ASCII character set [@!RFC20]. This applies to the `"full"` member of Name, the `"name"` member of Organization, the `"value"` member of AddressComponent, and the `"address"` member of EmailAddress. A localized form MAY contain any character permitted by [@!RFC9982]. When contact information is available only in a form containing non-ASCII characters, the RPP client MUST provide a US-ASCII transliteration as the internationalized form. An RPP server MUST reject a Card whose internationalized form contains characters outside the US-ASCII character set.
 
@@ -345,6 +349,219 @@ is therefore not listed above.
 
 An RPP server MUST reject a Card that contains a JSContact property not listed in this section.
 
+# JSON Schema {#json-schema}
+
+This section defines a JSON Schema for a Card conforming to this profile, using JSON Schema draft 2020-12 [@!I-D.ietf-jsonschema-json-schema]. The schema is identified by `urn:ietf:params:rpp:schema:jscontact-profile-1.0`. Other RPP specifications that embed a Card reference the schema by this identifier.
+
+Every object definition in the schema declares `"unevaluatedProperties": false`, so the schema rejects any member not listed in (#profile-properties). Localization entries are described by the `Card.Localization` definition (see (#localizations)). Definition keys other than `Card` are prefixed with `Card.` so that the definitions can be included in a shared `$defs` object without key collisions.
+
+The following constraints are not expressed in the schema. An RPP server enforces them in addition to schema validation:
+
+- the limit of 15 digits in a Phone `"number"` member value ((#phones))
+- the US-ASCII restriction on the internationalized form ((#localizations))
+- the validity of a language tag beyond the syntax check in `Card.LanguageTag` ([@!BCP47])
+- that the predefined key is present and the sequential numbers have no gaps ((#map-keys))
+
+Where the schema and the requirements in (#using-jscontact) differ, the requirements in (#using-jscontact) take precedence.
+
+~~~ json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ietf:params:rpp:schema:jscontact-profile-1.0",
+  "$ref": "#/$defs/Card",
+  "$defs": {
+    "Card": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Card" },
+        "version": { "const": "2.0" },
+        "kind": { "enum": ["individual", "org"] },
+        "language": { "$ref": "#/$defs/Card.LanguageTag" },
+        "name": { "$ref": "#/$defs/Card.Name" },
+        "organizations": { "$ref": "#/$defs/Card.Organizations" },
+        "addresses": { "$ref": "#/$defs/Card.Addresses" },
+        "emails": { "$ref": "#/$defs/Card.Emails" },
+        "phones": { "$ref": "#/$defs/Card.Phones" },
+        "links": { "$ref": "#/$defs/Card.Links" },
+        "localizations": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/Card.LanguageTag" },
+          "additionalProperties": {
+            "$ref": "#/$defs/Card.Localization"
+          }
+        }
+      },
+      "required": ["@type", "version"],
+      "unevaluatedProperties": false
+    },
+    "Card.Localization": {
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/$defs/Card.Name" },
+        "organizations": { "$ref": "#/$defs/Card.Organizations" },
+        "addresses": { "$ref": "#/$defs/Card.Addresses" },
+        "emails": { "$ref": "#/$defs/Card.Emails" }
+      },
+      "unevaluatedProperties": false
+    },
+    "Card.LanguageTag": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*$"
+    },
+    "Card.Name": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Name" },
+        "full": { "type": "string" }
+      },
+      "required": ["full"],
+      "unevaluatedProperties": false
+    },
+    "Card.Organizations": {
+      "type": "object",
+      "properties": {
+        "org": { "$ref": "#/$defs/Card.Organization" }
+      },
+      "unevaluatedProperties": false
+    },
+    "Card.Organization": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Organization" },
+        "name": { "type": "string" }
+      },
+      "required": ["name"],
+      "unevaluatedProperties": false
+    },
+    "Card.Addresses": {
+      "type": "object",
+      "properties": {
+        "addr": { "$ref": "#/$defs/Card.Address" }
+      },
+      "unevaluatedProperties": false
+    },
+    "Card.Address": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Address" },
+        "components": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Card.AddressComponent" },
+          "allOf": [
+            {
+              "contains": {
+                "properties": { "kind": { "const": "locality" } }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "properties": { "kind": { "const": "region" } }
+              },
+              "minContains": 0,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "properties": { "kind": { "const": "postcode" } }
+              },
+              "minContains": 0,
+              "maxContains": 1
+            }
+          ]
+        },
+        "countryCode": { "type": "string", "pattern": "^[A-Z]{2}$" }
+      },
+      "required": ["components", "countryCode"],
+      "unevaluatedProperties": false
+    },
+    "Card.AddressComponent": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "AddressComponent" },
+        "kind": {
+          "enum": ["name", "locality", "region", "postcode"]
+        },
+        "value": { "type": "string" }
+      },
+      "required": ["kind", "value"],
+      "unevaluatedProperties": false
+    },
+    "Card.Emails": {
+      "type": "object",
+      "propertyNames": { "pattern": "^email(-[1-9][0-9]*)?$" },
+      "additionalProperties": { "$ref": "#/$defs/Card.EmailAddress" }
+    },
+    "Card.EmailAddress": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "EmailAddress" },
+        "address": { "type": "string", "format": "email" }
+      },
+      "required": ["address"],
+      "unevaluatedProperties": false
+    },
+    "Card.Phones": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(voice|fax)(-[1-9][0-9]*)?$"
+      },
+      "additionalProperties": { "$ref": "#/$defs/Card.Phone" }
+    },
+    "Card.Phone": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Phone" },
+        "number": {
+          "type": "string",
+          "pattern":
+            "^tel:\\+[0-9]{1,3}\\.[0-9]{1,14}(;ext=[0-9]+)?$"
+        },
+        "features": {
+          "type": "object",
+          "properties": {
+            "voice": { "const": true },
+            "fax": { "const": true }
+          },
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["number"],
+      "unevaluatedProperties": false
+    },
+    "Card.Links": {
+      "type": "object",
+      "properties": {
+        "url": { "$ref": "#/$defs/Card.UrlLink" },
+        "contact-uri": { "$ref": "#/$defs/Card.ContactUriLink" }
+      },
+      "unevaluatedProperties": false
+    },
+    "Card.UrlLink": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Link" },
+        "uri": { "type": "string", "format": "uri" }
+      },
+      "required": ["uri"],
+      "unevaluatedProperties": false
+    },
+    "Card.ContactUriLink": {
+      "type": "object",
+      "properties": {
+        "@type": { "const": "Link" },
+        "uri": { "type": "string", "format": "uri" },
+        "kind": { "const": "contact" }
+      },
+      "required": ["uri", "kind"],
+      "unevaluatedProperties": false
+    }
+  }
+}
+~~~
+Figure: JSON Schema for the RPP JSContact Profile Card
+
 # IANA Considerations
 
 ## JSContact Profile Registry {#jscontact-profile-registry}
@@ -373,8 +590,10 @@ TODO
 
 RFC Editor: please remove this section before publication.
 
-## Version 01 to 02
+## Version 02 to 03
 
+- Defined the members of a localization entry and added a JSON Schema for the Card (Issue #36)
+- Based the Phone `"number"` format and its 15-digit limit on ITU-T E.164, and described its mapping to the EPP telephone number and extension in the EPP Compatibility Profile
 
 ## Version 01 to 02
 
@@ -410,6 +629,17 @@ RFC Editor: please remove this section before publication.
 
 
 {backmatter}
+
+<reference anchor="ITU.E164" target="https://www.itu.int/rec/T-REC-E.164">
+  <front>
+    <title>The international public telecommunication numbering plan</title>
+    <author>
+      <organization>International Telecommunication Union</organization>
+    </author>
+    <date month="November" year="2010"/>
+  </front>
+  <seriesInfo name="ITU-T Recommendation" value="E.164"/>
+</reference>
 
 {numbered="false"}
 # Acknowledgements
